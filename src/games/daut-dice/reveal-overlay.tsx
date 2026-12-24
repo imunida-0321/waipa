@@ -40,7 +40,7 @@ export function RevealOverlay({
 					<DiceRoll3D dice={[actual.d1, actual.d2]} rolling={false} rollId={1} />
 					<Text style={styles.actual}>実際は {declarationLabel(actual.value)}</Text>
 					<Text style={[styles.verdict, { color: wasBluff ? DD.red : DD.gold }]}>
-						{wasBluff ? 'ウソだった！' : 'ホントだった！ ダウト失敗…'}
+						{wasBluff ? 'ウソだった！' : 'ホントだった！\nダウト失敗…'}
 					</Text>
 					<GlassSurface variant="overlay" style={styles.penalty}>
 						<Text style={styles.penaltyText}>{lifeLoserName}さん ライフ-1</Text>

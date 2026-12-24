@@ -131,3 +131,16 @@ it('ウソでもホントでも、発表の中身を親の幅いっぱいに広�
 	})
 	expect(hasStretchedAncestor(truth.getByText(/ホントだった/))).toBe(true)
 })
+
+// 1行に入らない長さなので、改行の位置を決めておかないと「ダウト失／敗…」のように単語の途中で切れる
+it('ダウト失敗の発表は、文の切れ目で改行する（issue #197）', async () => {
+	const { getByText } = await render(
+		<RevealOverlay {...base} wasBluff={false} gameOver={false} />,
+	)
+	await act(async () => {
+		jest.advanceTimersByTime(2000)
+	})
+	// 既定の照合は改行と空白を同じに扱うので、文字をそのまま比べる
+	const verbatim = { normalizer: (text: string) => text }
+	expect(getByText('ホントだった！\nダウト失敗…', verbatim)).toBeTruthy()
+})
