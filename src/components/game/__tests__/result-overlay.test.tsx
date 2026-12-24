@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native'
+import { ScrollView, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native'
 import { spacing } from '@/theme/tokens'
 import { ResultOverlay } from '../result-overlay'
 
@@ -18,6 +18,8 @@ jest.mock('react-native-safe-area-context', () => ({
 
 // RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
 type Node = { type: unknown; parent: Node | null; props: { style?: StyleProp<ViewStyle> } }
+
+type ScrollHost = { props: { onContentSizeChange?: (width: number, height: number) => void } }
 
 function ancestors(node: Node): Node[] {
 	const list: Node[] = []
@@ -65,5 +67,18 @@ describe('人数が多くて中身が画面に入りきらないとき（issue #
 			(n) => StyleSheet.flatten(n.props.style)?.paddingTop,
 		)
 		expect(tops).toContainEqual(STATUS_BAR + spacing.md)
+	})
+
+	// 行がちょうど切れ目で終わると、下に続きがあることに気づけない
+	it('開いたときにスクロールバーを見せて、続きがあるとわかるようにする', async () => {
+		const flash = jest.spyOn(ScrollView.prototype, 'flashScrollIndicators')
+		const { getByText } = await renderOverlay()
+		const scroll = ancestors(getByText('結果の中身')).find((n) => n.type === 'RCTScrollView')
+		expect(scroll).toBeDefined()
+		flash.mockClear()
+		await act(async () => {
+			;(scroll as ScrollHost).props.onContentSizeChange?.(327, 900)
+		})
+		expect(flash).toHaveBeenCalledTimes(1)
 	})
 })
