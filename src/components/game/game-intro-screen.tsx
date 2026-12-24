@@ -1,9 +1,23 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	StyleSheet,
+	Text,
+	useWindowDimensions,
+	View,
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { haptics } from '@/lib/haptics'
 import type { GameMeta } from '@/games/registry'
 import { colors, radii, spacing, typography } from '@/theme/tokens'
+
+// iPhone SE や iPad（iPhone 用の枠で動く）などの低い画面。サムネイルが大きいままだと、
+// 「詳しい遊び方を見る」が隠れて、あることに気づけない（issue #201）
+const LOW_SCREEN_HEIGHT = 700
+const THUMB_SIZE = 120
+const THUMB_SIZE_LOW = 76
 
 type Props = {
 	meta: GameMeta
@@ -17,6 +31,9 @@ type Props = {
 // 画面が低くて入りきらないときは説明だけがスクロールし、「×」は常に下に見える（issue #201）
 export function GameIntroScreen({ meta, onStart, onShowHowTo, onClose }: Props) {
 	const insets = useSafeAreaInsets()
+	const { height } = useWindowDimensions()
+	const thumb = height < LOW_SCREEN_HEIGHT ? THUMB_SIZE_LOW : THUMB_SIZE
+	const thumbSize = { width: thumb, height: thumb }
 	return (
 		<View style={styles.screen}>
 			<LinearGradient colors={[meta.gradient[0], meta.gradient[1]]} style={styles.glow} />
@@ -29,11 +46,11 @@ export function GameIntroScreen({ meta, onStart, onShowHowTo, onClose }: Props) 
 			>
 				<View style={styles.hero}>
 					{meta.thumbnail !== undefined ? (
-						<Image source={meta.thumbnail} style={styles.thumb} />
+						<Image source={meta.thumbnail} style={[styles.thumb, thumbSize]} />
 					) : (
 						<LinearGradient
 							colors={[meta.gradient[0], meta.gradient[1]]}
-							style={styles.thumbFallback}
+							style={[styles.thumbFallback, thumbSize]}
 						>
 							<Text style={styles.thumbEmoji}>{meta.emoji}</Text>
 						</LinearGradient>
@@ -94,10 +111,8 @@ const styles = StyleSheet.create({
 	scroll: { flex: 1 },
 	scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
 	hero: { alignItems: 'center', gap: spacing.lg },
-	thumb: { width: 120, height: 120, borderRadius: 28 },
+	thumb: { borderRadius: 28 },
 	thumbFallback: {
-		width: 120,
-		height: 120,
 		borderRadius: 28,
 		alignItems: 'center',
 		justifyContent: 'center',
