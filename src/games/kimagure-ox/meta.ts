@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { KimagureOxGame } from './kimagure-ox-game'
 
 export const meta: GameMeta = {
 	id: 'kimagure-ox',
@@ -17,5 +17,5 @@ export const meta: GameMeta = {
 		'③ イベントは マスシャッフル / 1マス封鎖 / 駒消滅 / ダブル手番 の4種類',
 		'④ イベントで3つ並んでも勝ち。何が起きても恨みっこなし！',
 	],
-	Component: KimagureOxGame,
+	...lazyGame(() => import('./kimagure-ox-game').then((m) => m.KimagureOxGame)),
 }

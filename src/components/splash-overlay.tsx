@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { Easing, Keyframe } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
+import { colors } from '@/theme/tokens'
 
 const DURATION = 600
 
@@ -67,7 +68,8 @@ const styles = StyleSheet.create({
 	},
 	splashOverlay: {
 		...StyleSheet.absoluteFill,
-		backgroundColor: '#208AEF',
+		// ネイティブの起動画面（app.json の expo-splash-screen）と同じ色
+		backgroundColor: colors.background,
 		alignItems: 'center',
 		justifyContent: 'center',
 		zIndex: 1000,

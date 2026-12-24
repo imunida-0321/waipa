@@ -136,3 +136,22 @@ describe('ゲームレジストリ', () => {
 		expect(getGame('unknown')).toBeUndefined()
 	})
 })
+
+// ホームはレジストリを読んで一覧を出す。そこからゲーム本体まで読み込むと、
+// 起動時に three や Lottie の JSON を含む全ゲームのコードが実行される（issue #187）
+describe('ゲーム本体の遅延読み込み', () => {
+	it('レジストリを読み込んだだけでは、ゲーム本体のモジュールを読み込まない', () => {
+		const loaded = Object.keys(require.cache)
+			.filter((file) => /\/src\/games\/[^/]+\/[^/]+\.tsx?$/.test(file))
+			.filter((file) => !file.includes('/__tests__/') && !file.endsWith('/meta.ts'))
+			.map((file) => file.replace(/^.*\/src\/games\//, ''))
+		expect(loaded).toEqual([])
+	})
+
+	it.each(games.map((game) => [game.id, game] as const))(
+		'%s: load() でゲーム本体のコンポーネントを読み込める',
+		async (_id, game) => {
+			expect(typeof (await game.load())).toBe('function')
+		},
+	)
+})

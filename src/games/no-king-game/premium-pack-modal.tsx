@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { useCallback, useEffect, useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text } from 'react-native'
 import { GradientButton } from '@/components/ui/gradient-button'

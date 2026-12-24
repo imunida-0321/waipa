@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { BombGame } from './bomb-game'
 
 export const meta: GameMeta = {
 	id: 'bomb-2-16',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ 爆弾を引いた瞬間ゲーム終了！💣なら引いた人だけ負け、💥なら全員負け！',
 		'④ 開けるほど爆弾の確率アップ。どこまで攻める？',
 	],
-	Component: BombGame,
+	...lazyGame(() => import('./bomb-game').then((m) => m.BombGame)),
 }

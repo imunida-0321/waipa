@@ -1,4 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
+import { lazy, type ComponentType } from 'react'
+import { Text } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { playersStore } from '@/lib/players-store'
 import type { GameMeta } from '@/games/registry'
@@ -115,6 +117,7 @@ const baseMeta: GameMeta = {
 	minPlayers: 2,
 	maxPlayers: 8,
 	howToPlay: ['あそびかた1'],
+	load: async () => DummyGame,
 	Component: DummyGame,
 }
 
@@ -349,4 +352,32 @@ it('アンマウント時に対象ゲームのトライアルが active なら e
 
 	expect(isTrialActive('dummy')).toBe(false)
 	expect(endTrialSpy).toHaveBeenCalledTimes(1)
+})
+
+it('イントロを表示している間に、ゲーム本体を先読みする', async () => {
+	const load = jest.fn(async () => DummyGame)
+	const { getByText } = await render(<GameScreen meta={{ ...baseMeta, load }} />)
+
+	expect(getByText('ゲームスタート')).toBeTruthy() // まだイントロ
+	expect(load).toHaveBeenCalledTimes(1)
+})
+
+it('本体の読み込みが終わる前に始めてもヘッダーは表示し、読み込めたら本体を表示する', async () => {
+	let finishLoading: (module: { default: ComponentType }) => void = () => {}
+	const loading = new Promise<{ default: ComponentType }>((resolve) => {
+		finishLoading = resolve
+	})
+	const { getByText, queryByText } = await render(
+		<GameScreen meta={{ ...baseMeta, Component: lazy(() => loading) }} />,
+	)
+	await act(async () => {
+		fireEvent.press(getByText('ゲームスタート'))
+	})
+	expect(getByText('‹')).toBeTruthy()
+	expect(queryByText('ゲーム本体')).toBeNull()
+
+	await act(async () => {
+		finishLoading({ default: () => <Text>ゲーム本体</Text> })
+	})
+	expect(getByText('ゲーム本体')).toBeTruthy()
 })

@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { OdekoPokerGame } from './odeko-poker-game'
 
 export const meta: GameMeta = {
 	id: 'odeko-poker',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ みんなの反応を頼りに「勝負」か「降りる」を長押しでこっそり宣言！',
 		'④ 全カード公開！勝負した中で最弱の人が負け。最強カードで降りたら「ヘタレ賞」！',
 	],
-	Component: OdekoPokerGame,
+	...lazyGame(() => import('./odeko-poker-game').then((m) => m.OdekoPokerGame)),
 }

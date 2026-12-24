@@ -25,6 +25,7 @@ const baseGame: GameMeta = {
 	minPlayers: 2,
 	maxPlayers: 8,
 	howToPlay: ['遊び方1'],
+	load: async () => () => null,
 	Component: () => null,
 }
 

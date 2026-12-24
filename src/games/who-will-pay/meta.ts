@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { WhoWillPayGame } from './who-will-pay-game'
 
 export const meta: GameMeta = {
 	id: 'who-will-pay',
@@ -21,5 +21,5 @@ export const meta: GameMeta = {
 		'③ 「GO!」で桁ごとにルーレットを回そう！（点滅中の桁が対象）',
 		'④ 各桁の色と名前の人が、その桁の金額を支払おう！',
 	],
-	Component: WhoWillPayGame,
+	...lazyGame(() => import('./who-will-pay-game').then((m) => m.WhoWillPayGame)),
 }

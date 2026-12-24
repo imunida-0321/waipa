@@ -44,8 +44,8 @@ engine → reducer → 画面の順に、それぞれ RED（失敗するテス�
 
 ```ts
 // src/games/cross-derby/meta.ts
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { CrossDerbyGame } from './cross-derby-game'
 
 export const meta: GameMeta = {
 	id: 'cross-derby', // ゲームID（ケバブケース。画像ディレクトリ名と一致させる）
@@ -67,9 +67,11 @@ export const meta: GameMeta = {
 		'③ 〜！',
 		'④ 〜？',
 	],
-	Component: CrossDerbyGame,
+	...lazyGame(() => import('./cross-derby-game').then((m) => m.CrossDerbyGame)),
 }
 ```
+
+ゲーム本体は `lazyGame()` に `import()` で渡します。`meta.ts` の先頭で本体を import すると、ホームを開いた時点でそのゲームのコードまで実行され、起動が遅くなります（`registry.test.ts` が検出します）。本体は、イントロ画面を出している間に読み込まれます。
 
 次に `src/games/registry.ts` で import し、`games` 配列に並べます。配列の順がホームの表示順です。
 

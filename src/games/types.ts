@@ -26,5 +26,8 @@ export type GameMeta = {
 	 */
 	cardThumbnail?: number
 	howToPlay: readonly string[]
+	/** ゲーム本体を読み込む。Component と合わせて lazyGame() で作る */
+	load: () => Promise<ComponentType>
+	/** ゲーム本体。初めて描画するときに load() で読み込むので、Suspense の中に置く */
 	Component: ComponentType
 }

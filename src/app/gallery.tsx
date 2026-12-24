@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { Redirect, router } from 'expo-router'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { AppBackground } from '@/components/ui/app-background'

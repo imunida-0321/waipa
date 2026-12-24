@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { DautDiceGame } from './daut-dice-game'
 
 export const meta: GameMeta = {
 	id: 'daut-dice',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ 直前より強い役を宣言してスマホを次の人へ（嘘OK！）。役の強さは 21（ミエ）＞ゾロ目＞通常の目',
 		'④ 受けた人は「ダウト！」か「信じて振る」。ダウトで嘘なら宣言者、本当ならダウトした人がライフ-1。ライフ0で負け！',
 	],
-	Component: DautDiceGame,
+	...lazyGame(() => import('./daut-dice-game').then((m) => m.DautDiceGame)),
 }

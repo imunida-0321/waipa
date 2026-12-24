@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { NoKingGame } from './no-king-game'
 
 export const meta: GameMeta = {
 	id: 'no-king-game',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ ドラムロールのあと実行役の番号がドン！と発表',
 		'④ その番号の人は名乗り出てお題を実行！次のラウンドは番号を配り直してドキドキ継続',
 	],
-	Component: NoKingGame,
+	...lazyGame(() => import('./no-king-game').then((m) => m.NoKingGame)),
 }

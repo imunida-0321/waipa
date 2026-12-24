@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useNavigation } from 'expo-router'
@@ -21,6 +21,11 @@ export function GameScreen({ meta }: { meta: GameMeta }) {
 	const navigation = useNavigation()
 	const [stage, setStage] = useState<Stage>('intro')
 	const [howToVisible, setHowToVisible] = useState(false)
+
+	// イントロを見ている間に本体を読み込んでおき、始めたときに待たせない
+	useEffect(() => {
+		void meta.load()
+	}, [meta])
 
 	// プレイ中に画面を離れたらインタースティシャルを出す。removed はルートが外れて
 	// アンマウントされた後に届く（effect のクリーンアップより後）ので、購読解除は
@@ -102,7 +107,9 @@ export function GameScreen({ meta }: { meta: GameMeta }) {
 			</View>
 
 			<View style={styles.body}>
-				<meta.Component />
+				<Suspense fallback={null}>
+					<meta.Component />
+				</Suspense>
 				{meta.premium === true ? <TrialLockOverlay gameId={meta.id} /> : null}
 			</View>
 

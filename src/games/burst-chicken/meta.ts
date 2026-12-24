@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { BurstChickenGame } from './burst-chicken-game'
 
 export const meta: GameMeta = {
 	id: 'burst-chicken',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ 秘密の上限（21〜30のどこか）を超えたら爆発！その人の負け！',
 		'④ 合計15からは「ストップ宣言」もアリ。一番積んでいない人が負け！',
 	],
-	Component: BurstChickenGame,
+	...lazyGame(() => import('./burst-chicken-game').then((m) => m.BurstChickenGame)),
 }
