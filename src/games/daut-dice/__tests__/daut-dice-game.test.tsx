@@ -63,6 +63,20 @@ afterEach(() => {
 	jest.restoreAllMocks()
 })
 
+// RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
+type TouchNode = { parent: TouchNode | null; props: { pointerEvents?: unknown } }
+
+// タッチを受け取る部品かどうか（自分や親の pointerEvents で決まる）
+function receivesTouch(node: TouchNode): boolean {
+	if (node.props.pointerEvents === 'none' || node.props.pointerEvents === 'box-none') return false
+	for (let parent = node.parent; parent; parent = parent.parent) {
+		if (parent.props.pointerEvents === 'none' || parent.props.pointerEvents === 'box-only') {
+			return false
+		}
+	}
+	return true
+}
+
 async function rollAndPeek(utils: Awaited<ReturnType<typeof render>>) {
 	await act(async () => {
 		fireEvent.press(utils.getByText('タップで振る'))
@@ -136,6 +150,22 @@ it('peek: 長押し前は宣言不可・pressOut すると実出目が隠れる'
 		fireEvent(utils.getByLabelText('長押しで出目を確認'), 'pressOut')
 	})
 	expect(utils.queryByText('11（ゾロ目）')).toBeNull()
+})
+
+// 指を離した合図は、触り始めた部品に届く。押すと消える絵文字や案内文で受けると、
+// 合図が届かず出目が表示されたまま残る（issue #193）
+it('peek: タッチは、押しても消えないパネル本体で受ける', async () => {
+	const utils = await render(<DautDiceGame />)
+	await act(async () => {
+		fireEvent.press(utils.getByText('タップで振る'))
+	})
+	await act(async () => {
+		jest.advanceTimersByTime(ROLL_ANIM_MS)
+	})
+
+	expect(receivesTouch(utils.getByLabelText('長押しで出目を確認'))).toBe(true)
+	expect(receivesTouch(utils.getByText('🤫'))).toBe(false)
+	expect(receivesTouch(utils.getByText('長押しでこっそり確認'))).toBe(false)
 })
 
 it('roll → peek（長押し確認）→ declare → handover → respond まで通る', async () => {

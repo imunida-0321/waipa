@@ -25,6 +25,20 @@ jest.mock('@/components/ui/gradient-button', () => {
 	}
 })
 
+// RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
+type TouchNode = { parent: TouchNode | null; props: { pointerEvents?: unknown } }
+
+// タッチを受け取る部品かどうか（自分や親の pointerEvents で決まる）
+function receivesTouch(node: TouchNode): boolean {
+	if (node.props.pointerEvents === 'none' || node.props.pointerEvents === 'box-none') return false
+	for (let parent = node.parent; parent; parent = parent.parent) {
+		if (parent.props.pointerEvents === 'none' || parent.props.pointerEvents === 'box-only') {
+			return false
+		}
+	}
+	return true
+}
+
 describe('DealPass', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
@@ -71,6 +85,18 @@ describe('DealPass', () => {
 			fireEvent.press(getByText('確認した（次の人へ）'))
 		})
 		expect(onConfirm).toHaveBeenCalledTimes(1)
+	})
+
+	// 指を離した合図は、触り始めた部品に届く。押すと消える絵文字や案内文で受けると、
+	// 合図が届かず番号が表示されたまま残る（issue #193）
+	it('タッチは、押しても消えないパネル本体で受ける', async () => {
+		const { getByText, getByLabelText } = await render(
+			<DealPass round={1} dealIndex={0} playerCount={4} number={3} onConfirm={jest.fn()} />,
+		)
+
+		expect(receivesTouch(getByLabelText('長押しで自分の番号を表示'))).toBe(true)
+		expect(receivesTouch(getByText('🤫'))).toBe(false)
+		expect(receivesTouch(getByText('長押しで自分の番号を表示'))).toBe(false)
 	})
 
 	it('最後の参加者では発表へ進むラベルを表示する', async () => {

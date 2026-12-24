@@ -29,6 +29,9 @@ export function DealPass({ round, dealIndex, playerCount, number, onConfirm }: P
 			<Pressable
 				accessibilityRole="button"
 				accessibilityLabel="長押しで自分の番号を表示"
+				// 押すと中身が入れ替わる。中身で触り始めると、消えた部品に「離した」が届いて
+				// 表示が残るので、タッチはパネル本体だけで受ける
+				pointerEvents="box-only"
 				onPressIn={() => {
 					haptics.tap()
 					setPressing(true)
