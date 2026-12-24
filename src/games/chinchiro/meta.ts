@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { ChinchiroGame } from './chinchiro-game'
 
 export const meta: GameMeta = {
 	id: 'chinchiro',
@@ -21,5 +21,5 @@ export const meta: GameMeta = {
 		'③ 役の強さは ピンゾロ＞アラシ＞シゴロ＞目＞目なし＞ヒフミ。ションベン（丼から飛び出し）はその投が無効に！',
 		'④ 全員の役を発表！一番弱かった人が負け！（同率ならサドンデス勝負！）',
 	],
-	Component: ChinchiroGame,
+	...lazyGame(() => import('./chinchiro-game').then((m) => m.ChinchiroGame)),
 }

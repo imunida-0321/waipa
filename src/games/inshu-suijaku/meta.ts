@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { InshuSuijakuGame } from './inshu-suijaku-game'
 
 export const meta: GameMeta = {
 	id: 'inshu-suijaku',
@@ -22,5 +22,5 @@ export const meta: GameMeta = {
 		'③ ペアが揃うと罰ゲームがドン！と発表。揃えた人が「誰にやらせるか」を指名しよう！',
 		'④ ジョーカーは引いた本人が特大罰！全ペア消化で獲得ペア数ランキングを発表！',
 	],
-	Component: InshuSuijakuGame,
+	...lazyGame(() => import('./inshu-suijaku-game').then((m) => m.InshuSuijakuGame)),
 }

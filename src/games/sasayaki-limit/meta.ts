@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { SasayakiLimitGame } from './sasayaki-limit-game'
 
 export const meta: GameMeta = {
 	id: 'sasayaki-limit',
@@ -20,5 +20,5 @@ export const meta: GameMeta = {
 		'③ 声の大きさ（ピーク）が緑ゾーン内なら成功。大きすぎても小さすぎても失敗！',
 		'④ ラウンドごとにゾーンが狭くなる全3ラウンド。成功数最少の人が負け！（同率はサドンデス）',
 	],
-	Component: SasayakiLimitGame,
+	...lazyGame(() => import('./sasayaki-limit-game').then((m) => m.SasayakiLimitGame)),
 }

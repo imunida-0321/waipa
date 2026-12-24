@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { ReactionPairsGame } from './reaction-pairs-game'
 
 export const meta: GameMeta = {
 	id: 'reaction-pairs',
@@ -19,5 +19,5 @@ export const meta: GameMeta = {
 		'③ ペアが揃った瞬間、全員ルーレットで罰ゲーム対象者が決定！',
 		'④ ジョーカーは即負けで終了、ラッキー🍀は罰免除パス。全ペアそろえてもゴール！',
 	],
-	Component: ReactionPairsGame,
+	...lazyGame(() => import('./reaction-pairs-game').then((m) => m.ReactionPairsGame)),
 }

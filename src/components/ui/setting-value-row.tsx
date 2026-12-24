@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import type { ComponentProps } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { colors, spacing, typography } from '@/theme/tokens'

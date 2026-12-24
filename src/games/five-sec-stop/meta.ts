@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { FiveSecStopGame } from './five-sec-stop-game'
 
 export const meta: GameMeta = {
 	id: 'five-sec-stop',
@@ -21,5 +21,5 @@ export const meta: GameMeta = {
 		'③ 3秒をすぎると数字が見えなくなる！感覚だけが頼り！',
 		'④ 全員の記録を発表！5.00秒から一番遠かった人が負け！（±0.05秒は「ぴったり賞」）',
 	],
-	Component: FiveSecStopGame,
+	...lazyGame(() => import('./five-sec-stop-game').then((m) => m.FiveSecStopGame)),
 }

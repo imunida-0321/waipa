@@ -1,5 +1,5 @@
+import { lazyGame } from '../lazy-game'
 import type { GameMeta } from '../types'
-import { KanpaiWolfGame } from './kanpai-wolf-game'
 
 export const meta: GameMeta = {
 	id: 'kanpai-wolf',
@@ -22,5 +22,5 @@ export const meta: GameMeta = {
 		'③ 議論タイム！乾杯ルールの条件が起きたら🍻乾杯！しながらウルフを探そう',
 		'④ 投票で最多票の正体を発表！ウルフなら市民の勝ち。ウルフがお題を当てたら逆転勝ち！',
 	],
-	Component: KanpaiWolfGame,
+	...lazyGame(() => import('./kanpai-wolf-game').then((m) => m.KanpaiWolfGame)),
 }
