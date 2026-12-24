@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { haptics } from '@/lib/haptics'
 import { playSound } from '@/lib/sound'
 import { BurstChickenGame } from '../burst-chicken-game'
@@ -250,5 +251,58 @@ describe('phase effect の実行回数', () => {
 		await act(async () => jest.advanceTimersByTime(4000))
 		expect(resultSounds()).toEqual([['drumroll'], ['reveal']])
 		expect(haptics.heavy).toHaveBeenCalledTimes(2) // ストップ宣言＋発表
+	})
+})
+
+describe('リザルトの表示範囲（issue #200）', () => {
+	// RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
+	type LayoutNode = {
+		type: unknown
+		parent: LayoutNode | null
+		props: { style?: StyleProp<ViewStyle> }
+	}
+
+	function ancestors(node: LayoutNode): LayoutNode[] {
+		const list: LayoutNode[] = []
+		for (let current = node.parent; current; current = current.parent) list.push(current)
+		return list
+	}
+
+	const isScrollable = (node: LayoutNode) =>
+		ancestors(node).some((n) => n.type === 'RCTScrollView')
+
+	async function playToBurst() {
+		;(Math.random as jest.Mock).mockReturnValue(0) // limit=21
+		const view = await render(<BurstChickenGame />)
+		for (let i = 0; i < 7; i++) await press(view.getByLabelText('+3'))
+		await press(view.getByLabelText('+1'))
+		return view
+	}
+
+	async function playToSettled() {
+		const view = await render(<BurstChickenGame />)
+		for (let i = 0; i < 5; i++) await press(view.getByLabelText('+3')) // 15
+		await press(view.getByText(/ストップ宣言/))
+		await act(async () => {
+			jest.advanceTimersByTime(2000) // ドラムロール完了
+		})
+		return view
+	}
+
+	it.each([
+		['バースト', playToBurst],
+		['精算', playToSettled],
+	])('%sのリザルトは、人数が多くても最後のボタンまでスクロールできる', async (_, play) => {
+		const { getByText } = await play()
+		expect(isScrollable(getByText(/の負け/))).toBe(true)
+		expect(isScrollable(getByText('ホームへ'))).toBe(true)
+	})
+
+	it('精算のリザルトは画面の幅いっぱいに広げる（少人数でも名前が省略されない）', async () => {
+		const { getByText } = await playToSettled()
+		const alignSelfs = ancestors(getByText(/の負け/)).map(
+			(n) => StyleSheet.flatten(n.props.style)?.alignSelf,
+		)
+		expect(alignSelfs).toContain('stretch')
 	})
 })

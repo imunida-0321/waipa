@@ -274,3 +274,28 @@ describe('phase effect の実行回数', () => {
 		}
 	})
 })
+
+// RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
+type ScrollNode = { type: unknown; parent: ScrollNode | null }
+
+function isScrollable(node: ScrollNode): boolean {
+	for (let current = node.parent; current; current = current.parent) {
+		if (current.type === 'RCTScrollView') return true
+	}
+	return false
+}
+
+it('リザルトは、人数が多くても最後のボタンまでスクロールできる（issue #200）', async () => {
+	const { getByText, getByTestId } = await render(<BombSwipeGame />)
+	await press(getByText(/スワイプ開始/))
+	await press(getByTestId('mock-release-50'))
+	await press(getByText(/次へ/))
+	await press(getByText(/スワイプ開始/))
+	await press(getByTestId('mock-release-60'))
+	await press(getByText(/次へ/))
+	await act(async () => {
+		jest.advanceTimersByTime(3000) // ドラムロール消化
+	})
+	expect(isScrollable(getByText(/あおさんの負け/))).toBe(true)
+	expect(isScrollable(getByText('ホームへ'))).toBe(true)
+})

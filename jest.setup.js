@@ -9,6 +9,13 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 	require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )
 
+// 時計やホームバーの部分の高さ（safe area）は、テスト環境では取れずにエラーになるため、
+// 公式の jest モック（上下左右 0）へグローバル差し替え。個別テストの jest.mock はこちらより優先される
+jest.mock(
+	'react-native-safe-area-context',
+	() => require('react-native-safe-area-context/jest/mock').default,
+)
+
 jest.mock('expo-sensors', () => ({
 	Accelerometer: {
 		isAvailableAsync: jest.fn(async () => false),
