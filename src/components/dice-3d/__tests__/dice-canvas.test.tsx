@@ -7,7 +7,7 @@ import { DiceCanvas, type DiceCanvasProps } from '../dice-canvas'
 jest.mock('@react-three/fiber', () => {
 	const { createElement } = jest.requireActual<typeof import('react')>('react')
 	const { View } = jest.requireActual<typeof import('react-native')>('react-native')
-	const state = { gl: {}, scene: { environment: null } }
+	const state = { gl: {}, scene: { environment: null }, invalidate: jest.fn() }
 	return {
 		Canvas: ({ children }: PropsWithChildren) =>
 			createElement(View, { testID: 'mock-canvas' }, children),

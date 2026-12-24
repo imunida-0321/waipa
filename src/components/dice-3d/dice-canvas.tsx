@@ -169,8 +169,7 @@ function DiceScene({
 	const mainRefs = useRef<(THREE.Group | null)[]>([])
 	const reflectionRefs = useRef<(THREE.Group | null)[]>([])
 	const startRef = useRef<{ rollId: number; t0: number } | null>(null)
-	// 最終姿勢を適用済みの rollId。静止中は毎フレームの再計算をスキップする
-	const settledRef = useRef<number | null>(null)
+	const invalidate = useThree((s) => s.invalidate)
 
 	useImageBasedLighting()
 
@@ -210,10 +209,15 @@ function DiceScene({
 		})
 	}, [dice, shonben, rollId])
 
+	// 描画は必要なときだけ行う（Canvas の frameloop="demand"）。姿勢は ref を直接書き換えていて
+	// r3f は変化に気づかないので、投や静止への切り替わりで1フレーム頼む。
+	// 最初の1回は、useImageBasedLighting が環境光を設定したあとに走る
+	useEffect(() => {
+		invalidate()
+	}, [invalidate, anims, rolling])
+
 	useFrame(({ clock }) => {
-		// 静止中: 最終姿勢を一度だけ適用してスキップ
 		if (!rolling) {
-			if (settledRef.current === rollId) return
 			anims.forEach((anim, i) => {
 				for (const ref of [mainRefs.current[i], reflectionRefs.current[i]]) {
 					if (!ref) continue
@@ -221,18 +225,18 @@ function DiceScene({
 					ref.quaternion.copy(anim.finalQuat)
 				}
 			})
-			settledRef.current = rollId
 			return
 		}
 
-		settledRef.current = null
 		const nowMs = clock.getElapsedTime() * 1000
 		if (startRef.current?.rollId !== rollId) {
 			startRef.current = { rollId, t0: nowMs }
 		}
+		let landed = true
 		anims.forEach((anim, i) => {
 			const span = Math.max(durationMs - anim.delayMs, 1)
 			const t = Math.min(Math.max((nowMs - startRef.current!.t0 - anim.delayMs) / span, 0), 1)
+			if (t < 1) landed = false
 			const { ease, bounceY } = tumbleProgress(t)
 			// q(t) = final × R(axis, (1 - ease) × totalAngle)（テンポラリで無割り当て）
 			_remainder.setFromAxisAngle(anim.axis, (1 - ease) * anim.totalAngle)
@@ -246,6 +250,8 @@ function DiceScene({
 				ref.quaternion.copy(_quat)
 			}
 		})
+		// 転がっている間だけ、次のフレームを頼む。全部着地したら描画が止まる
+		if (!landed) invalidate()
 	})
 
 	return (
@@ -333,6 +339,7 @@ export function DiceCanvas({
 	return (
 		<View style={[styles.wrap, { height }]} testID={testID}>
 			<Canvas
+				frameloop="demand"
 				shadows
 				gl={{ toneMapping: THREE.ACESFilmicToneMapping }}
 				camera={{ position: [0, 5.2, 3.4], fov: 40 }}
