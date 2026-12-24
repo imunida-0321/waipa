@@ -351,11 +351,9 @@ export function DiceCanvas({
 				shadows
 				gl={{ toneMapping: THREE.ACESFilmicToneMapping }}
 				camera={{ position: [0, 5.2, 3.4], fov: 40 }}
-				onCreated={({ gl, camera }) => {
-					// native は dpr プロップ非対応のため onCreated で解像度上限を指定（web/native 両対応）
-					gl.setPixelRatio(Math.min(gl.getPixelRatio(), 2))
-					camera.lookAt(0, 0, 0)
-				}}
+				// 解像度の倍率は変えない。native の描画先は端末の画面密度で大きさが決まっていて、
+				// 倍率だけ下げると左下に縮んで描かれる。web は r3f の既定で2倍が上限になる
+				onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
 			>
 				<color attach="background" args={[backgroundColor]} />
 				<DiceScene
