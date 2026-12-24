@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Text } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 import { GradientButton } from '../gradient-button'
 import { PillButton } from '../pill-button'
 import { SecondaryButton } from '../secondary-button'
@@ -58,6 +58,12 @@ describe('PillButton', () => {
 	it('ガラス面を土台にする', async () => {
 		const { getByTestId } = await render(<PillButton title="プレミアム" onPress={() => {}} />)
 		expect(getByTestId('glass-surface-pseudo')).toBeTruthy()
+	})
+
+	it('横に引き伸ばされても、文字を中央に置く（issue #201）', async () => {
+		const { getByTestId } = await render(<PillButton title="ホームへ" onPress={() => {}} />)
+		const pill = StyleSheet.flatten(getByTestId('glass-surface-pseudo').props.style)
+		expect(pill.justifyContent).toBe('center')
 	})
 })
 
