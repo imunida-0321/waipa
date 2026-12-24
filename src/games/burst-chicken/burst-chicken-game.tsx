@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useReducer } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { DrumrollReveal } from '@/components/game/drumroll-reveal'
 import { lottieAssets } from '@/components/game/lottie-assets'
 import { LottieEffect } from '@/components/game/lottie-effect'
@@ -68,7 +68,7 @@ export function BurstChickenGame() {
 
 	if (state.phase === 'exploded') {
 		return (
-			<View style={[styles.container, styles.explodedBg]}>
+			<ScrollView style={styles.explodedBg} contentContainerStyle={styles.resultContent}>
 				<LottieEffect
 					source={lottieAssets.explosion}
 					style={styles.explosionLottie}
@@ -80,14 +80,14 @@ export function BurstChickenGame() {
 					onRetry={retry}
 					onHome={() => router.replace('/')}
 				/>
-			</View>
+			</ScrollView>
 		)
 	}
 
 	if (state.phase === 'settled') {
 		return (
-			<View style={styles.container}>
-				<DrumrollReveal phase={drum.phase === 'idle' ? 'rolling' : drum.phase}>
+			<ScrollView contentContainerStyle={styles.resultContent}>
+				<DrumrollReveal phase={drum.phase === 'idle' ? 'rolling' : drum.phase} fill>
 					<RoundResult
 						state={state}
 						names={names}
@@ -95,7 +95,7 @@ export function BurstChickenGame() {
 						onHome={() => router.replace('/')}
 					/>
 				</DrumrollReveal>
-			</View>
+			</ScrollView>
 		)
 	}
 
@@ -152,6 +152,13 @@ export function BurstChickenGame() {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
+		padding: spacing.lg,
+		gap: spacing.xl,
+		justifyContent: 'center',
+	},
+	// 人数が多いと一覧が画面より長くなるので、結果はスクロールできるようにする（issue #200）
+	resultContent: {
+		flexGrow: 1,
 		padding: spacing.lg,
 		gap: spacing.xl,
 		justifyContent: 'center',

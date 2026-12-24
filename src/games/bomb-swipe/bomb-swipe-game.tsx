@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { DrumrollReveal } from '@/components/game/drumroll-reveal'
 import { lottieAssets } from '@/components/game/lottie-assets'
 import { LottieEffect } from '@/components/game/lottie-effect'
@@ -78,7 +78,7 @@ export function BombSwipeGame() {
 
 	if (state.phase === 'result') {
 		return (
-			<View style={styles.container}>
+			<ScrollView contentContainerStyle={styles.resultContent}>
 				<DrumrollReveal phase={drum.phase === 'idle' ? 'rolling' : drum.phase} fill>
 					<RoundResult
 						state={state}
@@ -87,7 +87,7 @@ export function BombSwipeGame() {
 						onHome={() => router.replace('/')}
 					/>
 				</DrumrollReveal>
-			</View>
+			</ScrollView>
 		)
 	}
 
@@ -179,6 +179,8 @@ const styles = StyleSheet.create({
 		gap: spacing.lg,
 		justifyContent: 'center',
 	},
+	// 人数が多いと一覧が画面より長くなるので、結果はスクロールできるようにする（issue #200）
+	resultContent: { flexGrow: 1, padding: spacing.lg, justifyContent: 'center' },
 	tensionMask: {
 		...StyleSheet.absoluteFill,
 		backgroundColor: BS.maskRed,
