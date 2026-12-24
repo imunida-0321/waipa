@@ -81,3 +81,10 @@ it('HOLD 前に unmount すると保留タイマーが clear される', async (
 	setSpy.mockRestore()
 	clearSpy.mockRestore()
 })
+
+it('敗者の発表は、幅の狭い画面でも途中で改行せず1行に収める（issue #201）', async () => {
+	const { getByText } = await render(<ExplosionOverlay onRetry={jest.fn()} onHome={jest.fn()} />)
+	const loser = getByText('💥 今持ってる人の負け！')
+	expect(loser.props.numberOfLines).toBe(1)
+	expect(loser.props.adjustsFontSizeToFit).toBe(true)
+})
