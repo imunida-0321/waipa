@@ -35,7 +35,7 @@ export function RevealOverlay({
 	return (
 		<View style={styles.backdrop}>
 			<Text style={styles.title}>宣言 {declarationLabel(declaration)} …ホントに？</Text>
-			<DrumrollReveal phase={phase}>
+			<DrumrollReveal phase={phase} fill>
 				<View style={styles.revealBody}>
 					<DiceRoll3D dice={[actual.d1, actual.d2]} rolling={false} rollId={1} />
 					<Text style={styles.actual}>実際は {declarationLabel(actual.value)}</Text>
