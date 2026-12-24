@@ -1,5 +1,5 @@
-import type { PropsWithChildren } from 'react'
-import { Modal, ScrollView, StyleSheet, View } from 'react-native'
+import { useRef, type PropsWithChildren } from 'react'
+import { Modal, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GradientButton } from '@/components/ui/gradient-button'
 import { SecondaryButton } from '@/components/ui/secondary-button'
@@ -15,10 +15,18 @@ type Props = PropsWithChildren<{
 // 人数が多くて入りきらないときは中身だけがスクロールし、ボタンは常に見える（issue #200）
 export function ResultOverlay({ visible, onRetry, onHome, children }: Props) {
 	const insets = useSafeAreaInsets()
+	const scrollRef = useRef<ScrollViewInstance>(null)
 	return (
 		<Modal visible={visible} transparent animationType="fade">
 			<View style={[styles.backdrop, { paddingTop: insets.top + spacing.md }]}>
-				<ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+				<ScrollView
+					ref={scrollRef}
+					style={styles.scroll}
+					contentContainerStyle={styles.content}
+					indicatorStyle="white"
+					// 行がちょうど切れ目で終わっても、下に続きがあるとわかるようにする
+					onContentSizeChange={() => scrollRef.current?.flashScrollIndicators()}
+				>
 					{children}
 				</ScrollView>
 				<View style={styles.actions}>
@@ -36,7 +44,8 @@ const styles = StyleSheet.create({
 		backgroundColor: 'rgba(10,8,24,0.92)',
 		padding: spacing.lg,
 	},
-	scroll: { flex: 1, marginBottom: spacing.md },
+	// すき間を広げると、行がちょうど隠れて続きに気づけない人数がある
+	scroll: { flex: 1, marginBottom: spacing.sm },
 	// 中身が短いときは、これまでどおり縦の中央に置く
 	content: { flexGrow: 1, justifyContent: 'center' },
 	actions: { gap: spacing.md, paddingBottom: spacing.xl, alignItems: 'stretch' },
