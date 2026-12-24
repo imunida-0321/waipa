@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
+import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { AmountEntry } from '../amount-entry'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -117,6 +117,18 @@ describe('画面の低い端末（issue #199）', () => {
 		const display = parentStyle(getByText('¥0'))
 		expect(display.flexShrink).toBe(1)
 		expect(display.minHeight).toBeGreaterThan(0)
+	})
+
+	// 縮めたときに上下の余白が残ると、文字の入る高さが無くなって数字が消える
+	it.each(['1', '0', '⌫', '¥0'])('下限まで縮めても「%s」の文字が入る', async (text) => {
+		const { getByText } = await render(<AmountEntry onConfirm={jest.fn()} />)
+		const label = getByText(text)
+		const box = parentStyle(label)
+		const minHeight = box.minHeight ?? parentStyle(label.parent as StyledNode).minHeight
+		const padding = Number(box.paddingVertical ?? box.padding ?? 0)
+		const inner = Number(minHeight) - (padding + Number(box.borderWidth ?? 0)) * 2
+		const { fontSize } = StyleSheet.flatten(label.props.style) as TextStyle
+		expect(inner).toBeGreaterThanOrEqual(Number(fontSize) * 1.2)
 	})
 
 	it('キー全体が縮み、「確定」は縮まない', async () => {
