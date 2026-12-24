@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unknown-property -- react-three-fiber は three.js のプロパティを JSX 属性として使う */
 import { useEffect, useMemo, useRef } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { AppState, StyleSheet, View } from 'react-native'
 import { Canvas, useFrame, useThree } from './r3f'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -215,6 +215,14 @@ function DiceScene({
 	useEffect(() => {
 		invalidate()
 	}, [invalidate, anims, rolling])
+
+	// アプリが裏にいる間に、端末が描いた絵を手放すことがある。戻ってきたら描き直す
+	useEffect(() => {
+		const subscription = AppState.addEventListener('change', (state) => {
+			if (state === 'active') invalidate()
+		})
+		return () => subscription.remove()
+	}, [invalidate])
 
 	useFrame(({ clock }) => {
 		if (!rolling) {
