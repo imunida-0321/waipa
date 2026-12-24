@@ -10,6 +10,11 @@ type Props = {
 
 const MAX_DIGITS = 7
 
+// 画面の低い端末（iPhone SE など）では、「確定」が画面の外に出ないように、金額の表示欄とキーを縮める。
+// 縮む下限は、表示欄が中の文字の高さ、キーが押しやすさの目安の44pt（issue #199）
+const DISPLAY_MIN_HEIGHT = 100
+const KEY_MIN_HEIGHT = 44
+
 export function AmountEntry({ onConfirm }: Props) {
 	const [value, setValue] = useState('')
 
@@ -103,11 +108,14 @@ const styles = StyleSheet.create({
 		justifyContent: 'flex-start',
 	},
 	display: {
+		flexShrink: 1,
+		minHeight: DISPLAY_MIN_HEIGHT,
 		backgroundColor: colors.surface,
 		borderRadius: radii.md,
 		padding: spacing.lg,
 		marginBottom: spacing.lg,
 		alignItems: 'center',
+		justifyContent: 'center',
 		borderWidth: 1,
 		borderColor: colors.surfaceBorder,
 	},
@@ -129,10 +137,13 @@ const styles = StyleSheet.create({
 		color: colors.text,
 	},
 	keypad: {
+		flexShrink: 1,
 		gap: spacing.sm,
 		marginBottom: spacing.lg,
 	},
 	row: {
+		flexShrink: 1,
+		minHeight: KEY_MIN_HEIGHT,
 		flexDirection: 'row',
 		gap: spacing.sm,
 	},
