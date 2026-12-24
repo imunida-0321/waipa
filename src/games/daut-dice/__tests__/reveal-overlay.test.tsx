@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { RevealOverlay } from '../reveal-overlay'
 
 jest.mock('@/lib/sound', () => ({ playSound: jest.fn(), registerSound: jest.fn() }))
@@ -52,12 +53,24 @@ afterEach(() => {
 })
 
 // RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
-type AncestorNode = { parent: AncestorNode | null; props: { testID?: unknown } }
+type AncestorNode = {
+	parent: AncestorNode | null
+	props: { testID?: unknown; style?: StyleProp<ViewStyle> }
+}
 
 function hasAncestorTestId(node: AncestorNode, testID: string): boolean {
 	let current = node.parent
 	while (current) {
 		if (current.props.testID === testID) return true
+		current = current.parent
+	}
+	return false
+}
+
+function hasStretchedAncestor(node: AncestorNode): boolean {
+	let current = node.parent
+	while (current) {
+		if (StyleSheet.flatten(current.props.style)?.alignSelf === 'stretch') return true
 		current = current.parent
 	}
 	return false
@@ -101,4 +114,20 @@ it('本当のときはダウト失敗の発表・gameOver では「結果へ」'
 		fireEvent.press(getByText('結果へ'))
 	})
 	expect(base.onDone).toHaveBeenCalled()
+})
+
+// 中身の幅に縮むと、サイコロの枠が下の文字の長さで決まり、文字の短い「ウソだった！」だけ狭くなる
+it('ウソでもホントでも、発表の中身を親の幅いっぱいに広げる（issue #194）', async () => {
+	const bluff = await render(<RevealOverlay {...base} wasBluff gameOver={false} />)
+	await act(async () => {
+		jest.advanceTimersByTime(2000)
+	})
+	expect(hasStretchedAncestor(bluff.getByText(/ウソだった/))).toBe(true)
+	await bluff.unmount()
+
+	const truth = await render(<RevealOverlay {...base} wasBluff={false} gameOver={false} />)
+	await act(async () => {
+		jest.advanceTimersByTime(2000)
+	})
+	expect(hasStretchedAncestor(truth.getByText(/ホントだった/))).toBe(true)
 })
