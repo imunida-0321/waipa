@@ -7,9 +7,17 @@ import { Mesh, Quaternion, Vector3, type Object3D, type Scene, type WebGLRendere
 import { DiceCanvas, type DiceCanvasProps } from '../dice-canvas'
 import { DIE_HALF, FACE_NORMALS, type DieFace } from '../math'
 
-type Frame = { hasEnvironment: boolean; positions: Vector3[]; ups: Vector3[] }
+type Frame = {
+	hasEnvironment: boolean
+	pixelRatio: number
+	positions: Vector3[]
+	ups: Vector3[]
+}
 
 const mockFrames: Frame[] = []
+
+// 端末の画面密度と、レンダラーに設定された倍率
+const mockDisplay = { density: 1, pixelRatio: 1 }
 
 // 本体のサイコロ（影を落とすメッシュ）だけを集める。映り込みは影を落とさない
 function mainDice(scene: Object3D): Object3D[] {
@@ -27,6 +35,7 @@ const mockRenderer = {
 		const dice = mainDice(scene)
 		mockFrames.push({
 			hasEnvironment: scene.environment !== null,
+			pixelRatio: mockDisplay.pixelRatio,
 			positions: dice.map((die) => die.getWorldPosition(new Vector3())),
 			// 真上（+Y）を、サイコロから見た向きに直したもの。上を向いている面の法線と一致する
 			ups: dice.map((die) =>
@@ -37,8 +46,10 @@ const mockRenderer = {
 		})
 	},
 	setSize: () => {},
-	setPixelRatio: () => {},
-	getPixelRatio: () => 1,
+	setPixelRatio: (value: number) => {
+		mockDisplay.pixelRatio = value
+	},
+	getPixelRatio: () => mockDisplay.pixelRatio,
 } as unknown as WebGLRenderer
 
 const mockCanvasElement = () => ({ width: 300, height: 260 }) as unknown as HTMLCanvasElement
@@ -63,7 +74,7 @@ jest.mock('../r3f', () => {
 				.configure({
 					gl: mockRenderer,
 					size: { width: 300, height: 260, top: 0, left: 0 },
-					dpr: 1,
+					dpr: mockDisplay.density,
 					frameloop,
 					onCreated,
 				})
@@ -138,6 +149,8 @@ function expectSettled(frame: Frame, dice: readonly number[]) {
 beforeEach(() => {
 	jest.useFakeTimers()
 	mockFrames.length = 0
+	mockDisplay.density = 1
+	mockDisplay.pixelRatio = 1
 	appStateListeners.clear()
 	jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
 		appStateListeners.add(listener)
@@ -246,5 +259,15 @@ describe('DiceCanvas の描画ループ', () => {
 
 		await unmount()
 		expect(appStateListeners.size).toBe(0)
+	})
+
+	// expo-gl の描画先は、端末の画面密度で大きさが決まる。倍率を下げると描く範囲だけが縮み、左下に寄る
+	it.each([2, 2.625, 3])('画面密度が%s倍の端末で、描画先いっぱいに描く', async (density) => {
+		mockDisplay.density = density
+		await render(<DiceCanvas {...baseProps} />)
+		await advance(500)
+
+		expect(mockFrames.length).toBeGreaterThan(0)
+		expect(lastFrame().pixelRatio).toBe(density)
 	})
 })
