@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { AmountEntry } from '../amount-entry'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -89,5 +90,41 @@ describe('金額入力画面', () => {
 			fireEvent.press(getByText('確定'))
 		})
 		expect(onConfirm).toHaveBeenCalledWith(9999999)
+	})
+})
+
+// RNTL v14 の要素型と react-test-renderer の型が非互換のため、必要な形だけの構造的型で受ける
+type StyledNode = { parent: StyledNode | null; props: { style?: StyleProp<ViewStyle> } }
+
+function parentStyle(node: StyledNode): ViewStyle {
+	return StyleSheet.flatten(node.parent?.props.style) ?? {}
+}
+
+// キーの高さが固定だと、画面の低い端末（iPhone SE など）で「確定」が画面の外に出て、先へ進めない
+describe('画面の低い端末（issue #199）', () => {
+	it.each(['1を入力', '4を入力', '7を入力', '0を入力', '削除'])(
+		'「%s」の段は、入りきらないときに縮む。ただし44より低くはしない',
+		async (label) => {
+			const { getByLabelText } = await render(<AmountEntry onConfirm={jest.fn()} />)
+			const row = parentStyle(getByLabelText(label))
+			expect(row.flexShrink).toBe(1)
+			expect(row.minHeight).toBeGreaterThanOrEqual(44)
+		},
+	)
+
+	it('金額の表示欄も、入りきらないときに余白の分だけ縮む', async () => {
+		const { getByText } = await render(<AmountEntry onConfirm={jest.fn()} />)
+		const display = parentStyle(getByText('¥0'))
+		expect(display.flexShrink).toBe(1)
+		expect(display.minHeight).toBeGreaterThan(0)
+	})
+
+	it('キー全体が縮み、「確定」は縮まない', async () => {
+		const { getByLabelText } = await render(<AmountEntry onConfirm={jest.fn()} />)
+		const row: StyledNode | null = getByLabelText('1を入力').parent
+		expect(row).not.toBeNull()
+		expect(parentStyle(row as StyledNode).flexShrink).toBe(1)
+		const confirm = StyleSheet.flatten(getByLabelText('金額確定').props.style) as ViewStyle
+		expect(confirm.flexShrink ?? 0).toBe(0)
 	})
 })
