@@ -40,7 +40,10 @@ export function ExplosionOverlay({ onRetry, onHome }: Props) {
 				style={styles.lottie}
 				fallback={<Text style={styles.boomEmoji}>💥</Text>}
 			/>
-			<Text style={styles.loser}>💥 今持ってる人の負け！</Text>
+			{/* iPhone SE の幅では少しだけ入りきらないので、文字を縮めて1行に収める（issue #201） */}
+			<Text style={styles.loser} numberOfLines={1} adjustsFontSizeToFit>
+				💥 今持ってる人の負け！
+			</Text>
 			{showActions && (
 				<View style={styles.actions}>
 					<GradientButton title="もう一回" onPress={onRetry} />

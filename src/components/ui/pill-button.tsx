@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: spacing.md,
 		flexDirection: 'row',
 		alignItems: 'center',
+		justifyContent: 'center',
 		gap: spacing.xs,
 	},
 	pressed: { opacity: 0.7 },
