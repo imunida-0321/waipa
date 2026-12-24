@@ -2,6 +2,7 @@
 // 描画した瞬間のサイコロの姿勢を調べる（シーンの中身は dice-canvas.test.tsx で確認する）
 import type { ReactNode } from 'react'
 import { act, cleanup, render } from '@testing-library/react-native'
+import { AppState, type AppStateStatus } from 'react-native'
 import { Mesh, Quaternion, Vector3, type Object3D, type Scene, type WebGLRenderer } from 'three'
 import { DiceCanvas, type DiceCanvasProps } from '../dice-canvas'
 import { DIE_HALF, FACE_NORMALS, type DieFace } from '../math'
@@ -105,6 +106,15 @@ const baseProps: DiceCanvasProps = {
 	testID: 'dice',
 }
 
+// アプリの表と裏の切り替わりを、好きなときに起こせるようにする
+const appStateListeners = new Set<(state: AppStateStatus) => void>()
+
+async function changeAppState(state: AppStateStatus) {
+	await act(async () => {
+		appStateListeners.forEach((listener) => listener(state))
+	})
+}
+
 async function advance(ms: number) {
 	await act(async () => {
 		await jest.advanceTimersByTimeAsync(ms)
@@ -128,6 +138,11 @@ function expectSettled(frame: Frame, dice: readonly number[]) {
 beforeEach(() => {
 	jest.useFakeTimers()
 	mockFrames.length = 0
+	appStateListeners.clear()
+	jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+		appStateListeners.add(listener)
+		return { remove: () => appStateListeners.delete(listener) }
+	})
 })
 
 // 描画ループはライブラリ全体で1つ。画面を外してループを終わらせてから、次のテストへ進む
@@ -135,6 +150,7 @@ afterEach(async () => {
 	await cleanup()
 	await advance(100)
 	jest.useRealTimers()
+	jest.restoreAllMocks()
 })
 
 describe('DiceCanvas の描画ループ', () => {
@@ -200,5 +216,35 @@ describe('DiceCanvas の描画ループ', () => {
 		expect(mockFrames[before].positions[0].y).toBeGreaterThan(2)
 		await advance(DURATION_MS + 500)
 		expectSettled(lastFrame(), [1, 1, 1])
+	})
+
+	// 裏にいる間に、端末が描いた絵を手放すことがある
+	it('アプリに戻ってきたら、止まっているサイコロを描き直して、また止まる', async () => {
+		await render(<DiceCanvas {...baseProps} />)
+		await advance(500)
+		const settled = mockFrames.length
+		expect(settled).toBeGreaterThan(0)
+
+		await changeAppState('background')
+		await advance(5000)
+		expect(mockFrames.length).toBe(settled)
+
+		await changeAppState('active')
+		await advance(500)
+		const redrawn = mockFrames.length
+		expect(redrawn).toBeGreaterThan(settled)
+		expectSettled(lastFrame(), baseProps.dice)
+
+		await advance(5000)
+		expect(mockFrames.length).toBe(redrawn)
+	})
+
+	it('画面を離れたら、アプリの切り替わりを見張るのをやめる', async () => {
+		const { unmount } = await render(<DiceCanvas {...baseProps} />)
+		await advance(500)
+		expect(appStateListeners.size).toBe(1)
+
+		await unmount()
+		expect(appStateListeners.size).toBe(0)
 	})
 })
